@@ -3,6 +3,39 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+  <!-- PWA Manifest (Self-contained with embedded On Air Studio icon) -->
+<link rel="manifest" id="pwa-manifest" />
+<script>
+  (function() {
+    // Embedded SVG icon matching your On Air Studio theme
+    const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512"><rect width="512" height="512" rx="110" fill="#111416"/><circle cx="256" cy="256" r="140" fill="none" stroke="#e6a94f" stroke-width="28"/><circle cx="256" cy="256" r="46" fill="#d94b43"/></svg>`;
+    const iconUrl = 'data:image/svg+xml;base64,' + btoa(svgIcon);
+
+    const manifest = {
+      name: "Walkie-Talkie Radio",
+      short_name: "Walkie-Talkie",
+      description: "FM Broadcast",
+      start_url: "./",
+      display: "standalone",
+      background_color: "#111416",
+      theme_color: "#111416",
+      icons: [
+        { src: iconUrl, sizes: "192x192", type: "image/svg+xml", purpose: "any maskable" },
+        { src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }
+      ]
+    };
+
+    const manifestBlob = new Blob([JSON.stringify(manifest)], { type: 'application/json' });
+    document.getElementById('pwa-manifest').href = URL.createObjectURL(manifestBlob);
+
+    // Register Service Worker
+    if ('serviceWorker' in navigator && window.location.protocol !== 'file:') {
+      window.addEventListener('load', () => {
+        navigator.serviceWorker.register('./sw.js').catch(err => console.log('SW setup:', err));
+      });
+    }
+  })();
+</script>
 <title>Walkie Talkie</title>
 <meta name="claude:search" content="A retro two-way radio that lets you send voice or text notes to yourself. It has eight channels, crackling static and a Roger that auto-reply, and saves each note as a checkable to-do item. Looks like a rugged handheld walkie talkie with knobs, an LCD and a push-to-talk button.">
 <style>
