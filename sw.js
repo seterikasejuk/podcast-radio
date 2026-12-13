@@ -1,16 +1,18 @@
-const CACHE_NAME = 'clock-wheel-studio-v1';
-
-self.addEventListener('install', (event) => {
-  self.skipWaiting();
+self.addEventListener('install', e => {
+  e.waitUntil(
+    caches.open('fishcast').then(cache =>
+      cache.addAll([
+        'index.html',
+        'manifest.json',
+        'icon.png',
+        'episode.mp3'
+      ])
+    )
+  );
 });
 
-self.addEventListener('activate', (event) => {
-  event.waitUntil(clients.claim());
-});
-
-self.addEventListener('fetch', (event) => {
-  // Pass-through fetch handler required for Chrome PWA installability
-  event.respondWith(
-    fetch(event.request).catch(() => caches.match(event.request))
+self.addEventListener('fetch', e => {
+  e.respondWith(
+    caches.match(e.request).then(resp => resp || fetch(e.request))
   );
 });
